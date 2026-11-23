@@ -30,4 +30,4 @@ One static page: `index.html` holds the markup, styles, and script. There is no 
 
 ## Contact
 
-npg5444@psu.edu · [LinkedIn](https://linkedin.com/in/neiilgandhi) · [GitHub](https://github.com/neiilgandhi)
+npg5444@psu.edu · [LinkedIn](https://www.linkedin.com/in/neiil-gandhi-b52a08319/) · [GitHub](https://github.com/neiilgandhi)
