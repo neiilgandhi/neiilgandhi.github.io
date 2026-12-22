@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -326,6 +325,13 @@
     .modal-image .caption { padding: 0.7rem 0.9rem; font-size: 0.875rem; color: var(--ink-soft); border-top: 1px solid var(--ink); }
     .modal-stack { max-width: var(--measure); }
     .modal-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .modal-section p + p, .modal-section p + ul, .modal-section p + .modal-table-wrap { margin-top: 0.9rem; }
+    .modal-table-wrap { overflow-x: auto; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); }
+    .modal-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .modal-table th, .modal-table td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .modal-table thead th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+    .modal-table tbody th { font-weight: 600; }
+    .modal-table tbody tr:last-child th, .modal-table tbody tr:last-child td { border-bottom: none; background: rgba(36, 71, 216, 0.06); }
 
     /* ── Small screens ── */
     @media (max-width: 60rem) {
@@ -426,9 +432,9 @@
             <li>
               <button class="row row-feature project-card" data-project="drone">
                 <span class="row-title">3D-printed carbon-fiber quadcopter frame <span class="status">In progress</span></span>
-                <span class="row-sum">My honors thesis. I'm reproducing a commercial 7-inch carbon-fiber frame in 3D-printed carbon-fiber filament, then comparing how the two hold up under flight and landing loads.</span>
+                <span class="row-sum">My honors thesis. My first printed copy of a commercial carbon-fiber frame broke in a crash. I used crash FEA to redesign it, raising the failure load from about 27 N to 100.5 N at 33 g, and the new V8 frame has now flown.</span>
                 <span class="row-when">Aug 2026 – now<span>PACLAB, Penn State</span></span>
-                <span class="row-figure"><img src="images/drone_frame_iso.jpg" alt="SolidWorks model of the quadcopter frame: two carbon-fiber plates joined by standoffs, with four motor arms" /></span>
+                <span class="row-figure"><img src="images/drone_v8_assembly.jpg" alt="SolidWorks assembly of the V8 printed quadcopter frame: bottom frame with four arms, top plate on blue standoffs, and the electronics stack between them" /></span>
               </button>
             </li>
             <li>
@@ -541,7 +547,7 @@
         <div class="about">
           <div class="about-text">
             <p>I'm a mechanical engineering student and Schreyer Honors Scholar at Penn State. I like problems that sit between physical systems and computation, where a differential equation becomes a working machine.</p>
-            <p>My honors thesis in the Pangborn Advanced Controls Lab (PACLAB) reproduces a commercial 7-inch carbon-fiber quadcopter frame in 3D-printed carbon-fiber filament, with autonomous waypoint flight in a motion-capture space as the goal. Before that I spent a summer at Pittsburgh Drone Services mapping rooftop temperatures for solar siting, and did research at Penn State Behrend on predator-prey population dynamics.</p>
+            <p>My honors thesis in the Pangborn Advanced Controls Lab (PACLAB) reproduces a commercial carbon-fiber quadcopter frame (the Lumenier QAV-S Mini) in 3D-printed carbon-fiber filament, with autonomous waypoint flight in a motion-capture space as the goal. Before that I spent a summer at Pittsburgh Drone Services mapping rooftop temperatures for solar siting, and did research at Penn State Behrend on predator-prey population dynamics.</p>
             <p>Outside the lab, I'm on the Advanced Vehicle Team's powertrain control module team for the EcoCAR Innovation Challenge, and I manage sponsorship for Infusion, Penn State's intercollegiate South Asian dance competition. Earlier I founded the Penn State Behrend Pickleball Club and spent four years on a MATE underwater ROV team, where I learned that good engineering is as much about coordination and communication as it is about calculation.</p>
           </div>
           <dl class="facts">
@@ -607,17 +613,56 @@
         tag: "Honors thesis, additive manufacturing",
         title: "3D-printed carbon-fiber quadcopter frame",
         meta: "Aug 2026 – present, Pangborn Advanced Controls Lab (PACLAB), Penn State",
-        overview: "My Schreyer Honors thesis asks how close a 3D-printed airframe can get to a conventional one. I'm reproducing a commercial 7-inch carbon-fiber quadcopter frame in 3D-printed carbon-fiber filament and comparing how the two respond structurally. The work is in progress.",
-        contributions: [
-          "Reproducing a commercial 7-inch carbon-fiber quadcopter frame in 3D-printed carbon-fiber filament, using SolidWorks FEA to compare its structural response to the original under flight and landing loads.",
-          "Rapidly prototyped and iterated on the drone frame over three weeks using a Bambu Lab X1E 3D printer.",
-          "Developing autonomous waypoint flight in a motion-capture space using ROS 2 on Linux."
+        overview: "My Schreyer Honors thesis asks how close a 3D-printed airframe can get to a conventional one. I'm reproducing a commercial carbon-fiber quadcopter frame, the Lumenier QAV-S Mini, in 3D-printed carbon-fiber nylon (PPA-CF). My first flight-ready print broke in a crash, so I used crash FEA to redesign it. The final V8 frame survives 3.7 times the load that broke V4, weighs 33.2 g, and has flown.",
+        sections: [
+          {
+            title: "The problem",
+            paragraphs: [
+              "V1 to V4 were fit corrections: motor-mount slots, arm length to match the 147 mm motor spacing, the ESC notch, and motor mounts taken from the prop-guard CAD. V4 was printed in PPA-CF and flight-tested in November 2026. It broke in a crash at the arm root and near the motor. That break set the goal for V5 to V8: survive a crash, stay under about 50 g, and keep the original outline."
+            ]
+          },
+          {
+            title: "How I analyzed it",
+            list: [
+              "Linear static study of the one-piece bottom frame in SolidWorks 2025 Simulation: 10 N pushing up on a 12 mm patch under one motor, plus a second case pushing sideways at right angles to the arm.",
+              "The four ESC notches were fixed to stand in for the heavy center of the drone. The mesh used 1 mm quadratic tetrahedra, about 285,000 nodes for V8.",
+              "Failure criterion for a brittle printed part: the frame breaks when max principal stress (P1) reaches PPA-CF's 168 MPa tensile strength. Because the model is linear, the failure load is 10 N × 168 / peak P1.",
+              "Validated against cantilever beam theory along the V4 arm (agreement within about 10%) and against thickness scaling rules (stress ∝ 1/t², deflection ∝ 1/t³, both within 5%). The hand check also caught a unit error: the first run had the force entered as 10 lbf instead of 10 N.",
+              "Post-processed the exported node data in MATLAB to plot peak stress along each arm and compare all versions on one scale."
+            ]
+          },
+          {
+            title: "Results",
+            paragraphs: [
+              "Every version is weakest at the arm root, 39–46 mm from the center, which is exactly where V4 broke. Plate thickness is the strongest lever because stress falls with thickness squared while mass grows only linearly. Local “hills” under the stack and arm-root holes add material only where stress peaks. The X-spine V6 was strongest but too heavy, so I chose V8 as the lightest design with real margin over the 80 N target."
+            ],
+            table: {
+              head: ["Version", "Plate", "Mass", "Fails from below", "Fails sideways", "Tip deflection at 10 N"],
+              rows: [
+                ["V4 (flew, broke)", "2.0 mm", "16.4 g", "26.8 N", "109 N", "11.4 mm"],
+                ["V5", "4.5 mm", "36.7 g", "98.5 N", "—", "1.06 mm"],
+                ["V6 (X-spine)", "4.5 mm + ribs", "47.6 g", "185.3 N", "—", "0.29 mm"],
+                ["V7", "3.6 mm + hills", "30.2 g", "83.7 N", "197 N", "1.83 mm"],
+                ["V8 (final, flown)", "4.0 mm + hills", "33.2 g", "100.5 N", "219 N", "1.36 mm"]
+              ]
+            }
+          }
         ],
-        stack: ["SolidWorks FEA", "Bambu Lab X1E", "Carbon-fiber filament", "ROS 2 (Crazyswarm2)", "Linux", "Motion capture"],
+        imagesTitle: "Figures",
+        contributions: [
+          "Modeled eight frame versions (V1–V8) in SolidWorks, starting from photos of the stock QAV-S Mini, and printed the flight versions in PPA-CF on a Bambu Lab X1E.",
+          "Ran crash FEA on six versions and two load cases, and redesigned the frame from a 26.8 N failure load (V4) to 100.5 N (V8), 26% over the 80 N target, while keeping it at 33.2 g.",
+          "Found and fixed a motor-mount error in V7/V8 where 11 of 16 slots were too short for a 9 × 9 mm M2 motor. I recut them as 2.2 mm slots at V4's angles and checked them to 0.01°.",
+          "Assembled the V8 drone with prop guards, iFlight XING2 1404 motors and an ESC/flight-controller stack, and flew it for the first time in December 2026.",
+          "Next: a bench test to check the FEA's 1.36 mm per 10 N against a real print, autonomous waypoint flights in an OptiTrack motion-capture space with ROS 2, and a head-to-head comparison with the commercial carbon frame."
+        ],
+        stack: ["SolidWorks", "SolidWorks Simulation (FEA)", "MATLAB", "Bambu Lab X1E", "PPA-CF filament", "Betaflight", "ROS 2 (Crazyswarm2)", "OptiTrack", "Linux"],
         images: [
-          { src: "images/drone_frame_iso.jpg", caption: "The frame modeled in SolidWorks: a bottom plate with four motor arms, a top plate, and eight 20 mm standoffs between them." },
-          { src: "images/drone_frame_top.jpg", caption: "Top view of the frame." },
-          { src: "images/drone_frame_side.jpg", caption: "Side view: the two plates sit 20 mm apart on the standoffs." }
+          { src: "images/drone_v8_assembly.jpg", caption: "V8 assembly: one-piece printed bottom frame, top plate on 20 mm standoffs, and the ESC and flight-controller stack between them." },
+          { src: "images/drone_fea_stress_along_arm.png", caption: "Peak tensile stress along the arm at 10 N for every version. V4 sits far above the 80 N failure line, and V8 stays below it along the whole arm." },
+          { src: "images/drone_v8_underside.jpg", caption: "V8 underside. The raised “hills” add material only around the stack and arm-root holes, where the FEA showed stress peaking." },
+          { src: "images/drone_v8_top_iso.jpg", caption: "V8 bottom frame from above: a flat 4.0 mm plate that keeps the original QAV-S Mini outline." },
+          { src: "images/drone_motor_slots.png", caption: "Motor mount fix. Left: V4. Middle: V7/V8 slots before the fix, which were uneven and too short for the M2 screws (red circles). Right: V8 now, with 2.2 mm slots at V4's angles." }
         ]
       },
       lotka: {
@@ -815,9 +860,24 @@
 
       const contribHTML = data.contributions.map(c => `<li>${c}</li>`).join('');
 
+      const sectionsHTML = (data.sections || []).map(s => `
+        <div class="modal-section">
+          <h3>${s.title}</h3>
+          ${(s.paragraphs || []).map(p => `<p>${p}</p>`).join('')}
+          ${s.list ? `<ul>${s.list.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+          ${s.table ? `
+            <div class="modal-table-wrap">
+              <table class="modal-table">
+                <thead><tr>${s.table.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+                <tbody>${s.table.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>` : ''}
+        </div>
+      `).join('');
+
       const imagesHTML = data.images ? `
         <div class="modal-section">
-          <h3>Results</h3>
+          <h3>${data.imagesTitle || 'Results'}</h3>
           <div class="modal-images">
             ${data.images.map(img => `
               <div class="modal-image">
@@ -846,6 +906,8 @@
           <h3>Overview</h3>
           <p>${data.overview}</p>
         </div>
+
+        ${sectionsHTML}
 
         ${imagesHTML}
 
